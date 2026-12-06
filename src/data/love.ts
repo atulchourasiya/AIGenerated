@@ -171,7 +171,7 @@ export const content = {
   ] as Reason[],
 
   countdown: {
-    target: "2027-02-14T00:00:00",
+    target: "2027-02-20T00:00:00",
     label: "until our next anniversary",
     note: "and I am counting every single day.",
   },
