@@ -55,11 +55,63 @@ Deploy to **Vercel** (or Netlify) — import the repo, build command
 SPA so a link like `your-domain.com/her-name` also opens the page. Connect a
 custom domain in the host dashboard if you want one.
 
+## Visit log (Google Sheets + Telegram)
+
+Every open logs one row to a Google Sheet and, optionally, sends you a Telegram
+message. There is no backend: the browser calls a free IP lookup, then posts to a
+Google Apps Script web app that writes the row and calls Telegram.
+
+**1. Sheet + script**
+
+1. Create a sheet at `sheets.new` and rename the tab to `Visits` (or change
+   `SHEET_NAME`).
+2. **Extensions → Apps Script** and paste `apps-script/Code.gs`.
+3. Set `SHEET_ID` from the sheet URL (`/d/<THIS>/edit`).
+4. **Project Settings → Time zone → Asia/Kolkata** (otherwise rows use US time).
+5. Run `test()` once, authorize, and confirm a row appears.
+
+**2. Telegram bot**
+
+1. Message **@BotFather** → `/newbot` → copy the **bot token**.
+2. Send the bot a message, then open
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` and read
+   `result[0].message.chat.id` (or message **@userinfobot**). For a group, add the
+   bot, post once, and use the negative `chat_id`.
+3. **Project Settings → Script Properties** → add `TELEGRAM_BOT_TOKEN` and
+   `TELEGRAM_CHAT_ID`. Keep them here, never in `Code.gs`.
+
+**3. Deploy**
+
+1. **Deploy → New deployment → Web app**: execute as **Me**, access **Anyone**
+   (not "Anyone with a Google account").
+2. Copy the URL ending in `/exec` into `.env.local`:
+
+   ```bash
+   cp .env.example .env.local
+   # then set VITE_SHEET_ENDPOINT=https://script.google.com/.../exec
+   ```
+
+3. `npm run build && npm run deploy` (or your usual Vercel flow) and open the
+   page — check the row and your Telegram.
+
+**Troubleshooting:** no rows → access isn't "Anyone", or you edited the script
+without redeploying (Manage deployments → edit → **New version** → Deploy). No
+Telegram → check **Executions** after running `test()`. Blank location →
+`ipwho.is` was blocked or rate-limited; the IP-only fallback still logs.
+
+The IP is looked up via `ipwho.is` and sent to Google and Telegram, so keep the
+sheet private and consider a footer disclosure. Logging runs once per browser
+session and can be disabled with `VITE_DISABLE_VISITS=true`.
+
 ## Privacy note
 
 The passphrase screen in `src/components/PasswordGate.tsx` is **client-side
 only** — it stops a casual visitor, not someone determined. For real privacy,
 use your host's password protection or a serverless gate.
+
+The optional visit log (see above) stores IP + approximate location. Treat that
+as personal data: keep the sheet private and, if this page is shared publicly,
+disclose the logging.
 
 ## Structure
 
@@ -68,6 +120,7 @@ src/
 ├── App.tsx                 # envelope → page (or passphrase gate)
 ├── data/love.ts            # ← all content
 ├── lib/time.ts             # live clock + date helpers
+├── lib/visit.ts            # logs a visit to the Apps Script web app
 └── components/
     ├── EnvelopeIntro.tsx
     ├── Hero.tsx

@@ -13,10 +13,15 @@ import Playlist from "./components/Playlist";
 import Reasons from "./components/Reasons";
 import Timeline from "./components/Timeline";
 import { content } from "./data/love";
+import { recordVisit } from "./lib/visit";
 
 export default function App() {
   const [opened, setOpened] = useState(false);
   const [unlocked, setUnlocked] = useState(!content.privacy.enabled);
+
+  useEffect(() => {
+    void recordVisit();
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = opened ? "" : "hidden";
