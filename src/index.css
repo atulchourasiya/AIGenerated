@@ -1,0 +1,100 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf5ec;
+  --color-paper: #f1e7d5;
+  --color-ink: #2a211c;
+  --color-rose: #b34d5f;
+  --color-wine: #7a2739;
+  --color-blush: #e9cdc7;
+  --color-gold: #c19a5b;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 110% -10%, rgba(233, 205, 199, 0.55), transparent 60%),
+      radial-gradient(50rem 35rem at -10% 20%, rgba(193, 154, 91, 0.14), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(179, 77, 95, 0.22);
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(var(--s, 1));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--o, 0.9);
+  }
+  100% {
+    transform: translateY(-76vh) rotate(var(--r, 18deg)) scale(var(--s, 1));
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: floatUp var(--d, 3.2s) ease-out forwards;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.animate-drift {
+  animation: drift 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-up,
+  .animate-drift {
+    animation: none;
+  }
+}
